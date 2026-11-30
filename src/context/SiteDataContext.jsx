@@ -25,8 +25,20 @@ function saveDemoState(state) {
   try {
     localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Ignore storage quota errors in restricted browsers
+    // Ignore storage quota errors
   }
+}
+
+function isMissingTableError(err) {
+  if (!err) return false;
+  const code = String(err.code || '');
+  const msg = String(err.message || '');
+  return (
+    code === 'PGRST205' ||
+    code === '42P01' ||
+    msg.includes('Could not find the table') ||
+    msg.includes('does not exist')
+  );
 }
 
 export function SiteDataProvider({ children }) {
@@ -34,9 +46,11 @@ export function SiteDataProvider({ children }) {
   const [services, setServices] = useState(DEFAULT_SERVICES);
   const [gallery, setGallery] = useState(DEFAULT_GALLERY);
   const [testimonials, setTestimonials] = useState(DEFAULT_TESTIMONIALS);
+  const [enquiries, setEnquiries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [syncError, setSyncError] = useState(null);
   const [isDatabaseEmpty, setIsDatabaseEmpty] = useState(false);
+  const [tablesMissing, setTablesMissing] = useState(false);
 
   const isDemoMode = !isSupabaseConfigured;
 
@@ -92,6 +106,7 @@ export function SiteDataProvider({ children }) {
         );
         const nonSampleTestimonials = (cached.testimonials || []).filter((t) => !t.is_sample);
         setTestimonials(nonSampleTestimonials);
+        setEnquiries(cached.enquiries || []);
       }
       setLoading(false);
       return;
@@ -105,10 +120,20 @@ export function SiteDataProvider({ children }) {
         supabase.from('testimonials').select('*').order('sort_order', { ascending: true }),
       ]);
 
-      if (settingsRes.error) throw settingsRes.error;
-      if (servicesRes.error) throw servicesRes.error;
-      if (galleryRes.error) throw galleryRes.error;
-      if (testimonialsRes.error) throw testimonialsRes.error;
+      const firstError =
+        settingsRes.error || servicesRes.error || galleryRes.error || testimonialsRes.error;
+
+      if (firstError) {
+        if (isMissingTableError(firstError)) {
+          setTablesMissing(true);
+          setIsDatabaseEmpty(true);
+          setLoading(false);
+          return;
+        }
+        throw firstError;
+      }
+
+      setTablesMissing(false);
 
       const hasAnyDbContent =
         Boolean(settingsRes.data) ||
@@ -127,7 +152,7 @@ export function SiteDataProvider({ children }) {
       if (galleryRes.data?.length) {
         setGallery(galleryRes.data);
       }
-      if (testimonialsRes.data?.length) {
+      if (testimonialsRes.data) {
         setTestimonials(testimonialsRes.data);
       }
     } catch (err) {
@@ -137,21 +162,32 @@ export function SiteDataProvider({ children }) {
     }
   }, []);
 
+  const fetchAdminEnquiries = useCallback(async () => {
+    if (isDemoMode || !supabase || tablesMissing) return;
+    const { data, error } = await supabase
+      .from('appointment_enquiries')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      if (!isMissingTableError(error)) {
+        setSyncError(error.message);
+      }
+      return;
+    }
+    setEnquiries(data || []);
+  }, [isDemoMode, tablesMissing]);
+
   useEffect(() => {
     fetchSiteData();
   }, [fetchSiteData]);
-
-  // Persist demo state locally when Supabase is not configured
-  const persistDemo = useCallback((next) => {
-    saveDemoState(next);
-  }, []);
 
   const updateSettings = async (updates) => {
     const nextSettings = { ...settings, ...updates, id: 1 };
     setSettings(nextSettings);
 
     if (isDemoMode) {
-      persistDemo({ settings: nextSettings, services, gallery, testimonials });
+      saveDemoState({ settings: nextSettings, services, gallery, testimonials, enquiries });
       return { demo: true };
     }
 
@@ -183,15 +219,16 @@ export function SiteDataProvider({ children }) {
         ? services.map((s) => (s.id === item.id ? item : s))
         : [...services, item];
       setServices(nextServices);
-      persistDemo({ settings, services: nextServices, gallery, testimonials });
+      saveDemoState({ settings, services: nextServices, gallery, testimonials, enquiries });
       return { demo: true };
     }
 
     const payload = {
       title: serviceInput.title,
       slug,
-      description: serviceInput.description,
+      description: serviceInput.description || '',
       price_label: serviceInput.price_label || 'Custom Quote',
+      secondary_price_label: serviceInput.secondary_price_label || '',
       image_url: serviceInput.image_url || '/images/custom-tailoring-boutique-atelier.webp',
       icon_name: serviceInput.icon_name || 'Sparkles',
       sort_order: Number(serviceInput.sort_order ?? services.length + 1),
@@ -216,11 +253,10 @@ export function SiteDataProvider({ children }) {
   };
 
   const deleteService = async (id) => {
-    const nextServices = services.filter((s) => s.id !== id);
-    setServices(nextServices);
-
     if (isDemoMode) {
-      persistDemo({ settings, services: nextServices, gallery, testimonials });
+      const nextServices = services.filter((s) => s.id !== id);
+      setServices(nextServices);
+      saveDemoState({ settings, services: nextServices, gallery, testimonials, enquiries });
       return { demo: true };
     }
 
@@ -228,6 +264,7 @@ export function SiteDataProvider({ children }) {
       const { error } = await supabase.from('services').delete().eq('id', id);
       if (error) throw error;
     }
+    setServices((prev) => prev.filter((s) => s.id !== id));
     return { demo: false };
   };
 
@@ -239,22 +276,24 @@ export function SiteDataProvider({ children }) {
         ...itemInput,
         id: itemInput.id || `gal-${Date.now()}`,
         aspect: itemInput.aspect || 'portrait',
+        is_active: itemInput.is_active ?? true,
         sort_order: itemInput.sort_order ?? gallery.length + 1,
       };
       const nextGallery = gallery.some((g) => g.id === item.id)
         ? gallery.map((g) => (g.id === item.id ? item : g))
         : [item, ...gallery];
       setGallery(nextGallery);
-      persistDemo({ settings, services, gallery: nextGallery, testimonials });
+      saveDemoState({ settings, services, gallery: nextGallery, testimonials, enquiries });
       return { demo: true };
     }
 
     const payload = {
       title: itemInput.title,
-      caption: itemInput.caption,
+      caption: itemInput.caption || '',
       category: itemInput.category,
       image_url: itemInput.image_url,
       aspect: itemInput.aspect || 'portrait',
+      is_active: itemInput.is_active ?? true,
       sort_order: Number(itemInput.sort_order ?? gallery.length + 1),
     };
 
@@ -276,11 +315,10 @@ export function SiteDataProvider({ children }) {
   };
 
   const deleteGalleryItem = async (id) => {
-    const nextGallery = gallery.filter((g) => g.id !== id);
-    setGallery(nextGallery);
-
     if (isDemoMode) {
-      persistDemo({ settings, services, gallery: nextGallery, testimonials });
+      const nextGallery = gallery.filter((g) => g.id !== id);
+      setGallery(nextGallery);
+      saveDemoState({ settings, services, gallery: nextGallery, testimonials, enquiries });
       return { demo: true };
     }
 
@@ -288,6 +326,7 @@ export function SiteDataProvider({ children }) {
       const { error } = await supabase.from('gallery_items').delete().eq('id', id);
       if (error) throw error;
     }
+    setGallery((prev) => prev.filter((g) => g.id !== id));
     return { demo: false };
   };
 
@@ -300,13 +339,14 @@ export function SiteDataProvider({ children }) {
         id: itemInput.id || `test-${Date.now()}`,
         rating: Number(itemInput.rating ?? 5),
         is_sample: Boolean(itemInput.is_sample),
+        is_approved: Boolean(itemInput.is_approved ?? !itemInput.is_sample),
         sort_order: itemInput.sort_order ?? testimonials.length + 1,
       };
       const nextTestimonials = testimonials.some((t) => t.id === item.id)
         ? testimonials.map((t) => (t.id === item.id ? item : t))
         : [...testimonials, item];
       setTestimonials(nextTestimonials);
-      persistDemo({ settings, services, gallery, testimonials: nextTestimonials });
+      saveDemoState({ settings, services, gallery, testimonials: nextTestimonials, enquiries });
       return { demo: true };
     }
 
@@ -316,6 +356,7 @@ export function SiteDataProvider({ children }) {
       quote: itemInput.quote,
       rating: Number(itemInput.rating ?? 5),
       is_sample: Boolean(itemInput.is_sample),
+      is_approved: Boolean(itemInput.is_approved),
       sort_order: Number(itemInput.sort_order ?? testimonials.length + 1),
     };
 
@@ -337,11 +378,10 @@ export function SiteDataProvider({ children }) {
   };
 
   const deleteTestimonial = async (id) => {
-    const nextTestimonials = testimonials.filter((t) => t.id !== id);
-    setTestimonials(nextTestimonials);
-
     if (isDemoMode) {
-      persistDemo({ settings, services, gallery, testimonials: nextTestimonials });
+      const nextTestimonials = testimonials.filter((t) => t.id !== id);
+      setTestimonials(nextTestimonials);
+      saveDemoState({ settings, services, gallery, testimonials: nextTestimonials, enquiries });
       return { demo: true };
     }
 
@@ -349,39 +389,98 @@ export function SiteDataProvider({ children }) {
       const { error } = await supabase.from('testimonials').delete().eq('id', id);
       if (error) throw error;
     }
+    setTestimonials((prev) => prev.filter((t) => t.id !== id));
     return { demo: false };
+  };
+
+  const submitAppointmentEnquiry = async (enquiryInput) => {
+    const payload = {
+      customer_name: enquiryInput.customer_name || 'Guest',
+      customer_phone: enquiryInput.customer_phone || '',
+      service_name: enquiryInput.service_name || 'Normal Blouse',
+      preferred_date: enquiryInput.preferred_date || '',
+      notes: enquiryInput.notes || '',
+      status: 'pending',
+    };
+
+    if (isDemoMode || !supabase || tablesMissing) {
+      const localItem = {
+        ...payload,
+        id: `enq-${Date.now()}`,
+        created_at: new Date().toISOString(),
+      };
+      const next = [localItem, ...enquiries];
+      setEnquiries(next);
+      if (isDemoMode) {
+        saveDemoState({ settings, services, gallery, testimonials, enquiries: next });
+      }
+      return { savedToSupabase: false };
+    }
+
+    const { error } = await supabase.from('appointment_enquiries').insert(payload);
+    if (error) {
+      return { savedToSupabase: false, error: error.message };
+    }
+    return { savedToSupabase: true };
+  };
+
+  const updateEnquiryStatus = async (id, status) => {
+    if (isDemoMode) {
+      const next = enquiries.map((e) => (e.id === id ? { ...e, status } : e));
+      setEnquiries(next);
+      saveDemoState({ settings, services, gallery, testimonials, enquiries: next });
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from('appointment_enquiries')
+      .update({ status })
+      .eq('id', id)
+      .select()
+      .single();
+    if (error) throw error;
+    setEnquiries((prev) => prev.map((e) => (e.id === data.id ? data : e)));
+  };
+
+  const deleteEnquiry = async (id) => {
+    if (isDemoMode) {
+      const next = enquiries.filter((e) => e.id !== id);
+      setEnquiries(next);
+      saveDemoState({ settings, services, gallery, testimonials, enquiries: next });
+      return;
+    }
+
+    const { error } = await supabase.from('appointment_enquiries').delete().eq('id', id);
+    if (error) throw error;
+    setEnquiries((prev) => prev.filter((e) => e.id !== id));
   };
 
   const seedDefaultsToSupabase = async () => {
     if (isDemoMode || !supabase) return;
 
-    await supabase.from('site_settings').upsert({ ...DEFAULT_SITE_SETTINGS, id: 1 });
+    const { error: settingsErr } = await supabase
+      .from('site_settings')
+      .upsert({ ...DEFAULT_SITE_SETTINGS, id: 1 });
+    if (settingsErr) throw settingsErr;
 
     const { count: svcCount } = await supabase
       .from('services')
       .select('*', { count: 'exact', head: true });
     if (!svcCount) {
-      await supabase.from('services').insert(
+      const { error: svcErr } = await supabase.from('services').insert(
         DEFAULT_SERVICES.map(({ id: _id, ...rest }) => rest)
       );
+      if (svcErr) throw svcErr;
     }
 
     const { count: galCount } = await supabase
       .from('gallery_items')
       .select('*', { count: 'exact', head: true });
     if (!galCount) {
-      await supabase.from('gallery_items').insert(
-        DEFAULT_GALLERY.map(({ id: _id, ...rest }) => rest)
+      const { error: galErr } = await supabase.from('gallery_items').insert(
+        DEFAULT_GALLERY.map(({ id: _id, ...rest }) => ({ ...rest, is_active: true }))
       );
-    }
-
-    const { count: testCount } = await supabase
-      .from('testimonials')
-      .select('*', { count: 'exact', head: true });
-    if (!testCount && DEFAULT_TESTIMONIALS.length > 0) {
-      await supabase.from('testimonials').insert(
-        DEFAULT_TESTIMONIALS.map(({ id: _id, ...rest }) => rest)
-      );
+      if (galErr) throw galErr;
     }
 
     await fetchSiteData();
@@ -393,6 +492,7 @@ export function SiteDataProvider({ children }) {
     setServices(DEFAULT_SERVICES);
     setGallery(DEFAULT_GALLERY);
     setTestimonials(DEFAULT_TESTIMONIALS);
+    setEnquiries([]);
   };
 
   return (
@@ -402,11 +502,14 @@ export function SiteDataProvider({ children }) {
         services,
         gallery,
         testimonials,
+        enquiries,
         loading,
         syncError,
         isDemoMode,
         isDatabaseEmpty,
+        tablesMissing,
         refreshData: fetchSiteData,
+        fetchAdminEnquiries,
         updateSettings,
         upsertService,
         deleteService,
@@ -414,6 +517,9 @@ export function SiteDataProvider({ children }) {
         deleteGalleryItem,
         upsertTestimonial,
         deleteTestimonial,
+        submitAppointmentEnquiry,
+        updateEnquiryStatus,
+        deleteEnquiry,
         seedDefaultsToSupabase,
         resetDemoPreview,
       }}

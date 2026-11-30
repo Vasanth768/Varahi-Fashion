@@ -70,7 +70,8 @@ export default function Footer({ settings }) {
 
         <div className="mt-12 pt-6 border-t border-[#D6A64B]/20 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4 text-center md:text-left text-xs text-[#F5E6C8]/65">
           <p>
-            © {year} {settings.shop_name}. All rights reserved. {settings.tagline}.
+            {settings.footer_note?.trim() ||
+              `© ${year} ${settings.shop_name}. All rights reserved. ${settings.tagline}.`}
           </p>
 
           <p className="text-[#F5E6C8]/75">

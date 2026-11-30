@@ -10,11 +10,12 @@ import GoogleReviewsSection from '../components/GoogleReviewsSection';
 import { GoldDivider, SectionEyebrow } from '../components/GoldOrnament';
 
 export default function HomePage() {
-  const { settings, services, gallery } = useSiteData();
+  const { settings, services, gallery, testimonials } = useSiteData();
   const { openAppointmentModal } = useOutletContext();
 
   const featuredServices = services.filter((s) => s.is_active !== false).slice(0, 3);
-  const featuredDesigns = gallery.slice(0, 3);
+  const featuredDesigns = gallery.filter((g) => g.is_active !== false).slice(0, 3);
+  const approvedReviews = testimonials.filter((t) => t.is_approved === true && !t.is_sample);
 
   return (
     <motion.div
@@ -195,6 +196,35 @@ export default function HomePage() {
       </section>
 
       <GoogleReviewsSection />
+
+      {approvedReviews.length > 0 && (
+        <section className="py-14 sm:py-18 bg-[#FBF6EF] border-t border-[#D6A64B]/20">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 space-y-8">
+            <div className="text-center space-y-2">
+              <SectionEyebrow>Client Appreciation</SectionEyebrow>
+              <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#4A0018]">
+                Approved Customer Reviews
+              </h2>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              {approvedReviews.map((review) => (
+                <blockquote
+                  key={review.id}
+                  className="rounded-2xl border border-[#D6A64B]/35 bg-white p-6 flex flex-col justify-between shadow-sm"
+                >
+                  <p className="font-editorial text-xl italic text-[#24151B] leading-relaxed">
+                    “{review.quote}”
+                  </p>
+                  <footer className="mt-4 pt-3 border-t border-[#D6A64B]/20">
+                    <p className="text-sm font-semibold text-[#4A0018]">{review.author_name}</p>
+                    <p className="text-xs text-[#680021]">{review.occasion}</p>
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Home Appointment CTA Banner */}
       <section className="py-16 sm:py-20 bg-gradient-to-r from-[#4A0018] via-[#680021] to-[#4A0018] text-[#FBF6EF] border-t border-[#D6A64B]/30">

@@ -49,7 +49,7 @@ npm run preview
 
 ```env
 VITE_SUPABASE_URL=https://your-project-id.supabase.co
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 ```
 
 5. Sign in at `/admin` and click **Seed Default Content** if your database tables are empty.

@@ -10,10 +10,12 @@ export default function GallerySection({ gallery, hideHeader = false }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [activeIndex, setActiveIndex] = useState(null);
 
+  const activeGallery = gallery.filter((item) => item.is_active !== false);
+
   const filteredItems =
     selectedCategory === 'All'
-      ? gallery
-      : gallery.filter((item) => item.category === selectedCategory);
+      ? activeGallery
+      : activeGallery.filter((item) => item.category === selectedCategory);
 
   const activeItem = activeIndex !== null ? filteredItems[activeIndex] : null;
 

@@ -29,6 +29,7 @@ export const DEFAULT_SITE_SETTINGS = {
     'Varahi Fashion boutique in Gudimangalam, Tamil Nadu. Open Google Maps for directions or message us on WhatsApp.',
   maps_embed_url: '',
   business_hours: 'Contact via WhatsApp (+91 63836 06847) for studio hours & appointments',
+  footer_note: '',
 };
 
 export const DEFAULT_SERVICES = [

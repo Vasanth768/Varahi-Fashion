@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, CalendarHeart, MessageCircle, Sparkles } from 'lucide-react';
 import { buildWhatsAppUrl } from '../config/whatsapp';
+import { useSiteData } from '../context/SiteDataContext';
 
 export default function AppointmentModal({
   isOpen,
@@ -9,6 +10,7 @@ export default function AppointmentModal({
   initialService = '',
   services = [],
 }) {
+  const { submitAppointmentEnquiry } = useSiteData();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [service, setService] = useState(
@@ -36,7 +38,7 @@ export default function AppointmentModal({
     };
   }, [isOpen, onClose]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const lines = [
       `Hello Varahi Fashion! I would like to book an appointment.`,
@@ -49,6 +51,19 @@ export default function AppointmentModal({
 
     const url = buildWhatsAppUrl(lines.join('\n'));
     window.open(url, '_blank', 'noopener,noreferrer');
+
+    try {
+      await submitAppointmentEnquiry({
+        customer_name: name,
+        customer_phone: phone,
+        service_name: service,
+        preferred_date: preferredDate,
+        notes,
+      });
+    } catch {
+      // WhatsApp enquiry remains primary even if backend table isn't seeded yet
+    }
+
     onClose();
   };
 
