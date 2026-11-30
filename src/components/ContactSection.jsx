@@ -7,31 +7,32 @@ import {
   CalendarHeart,
   ExternalLink,
 } from 'lucide-react';
-import { buildWhatsAppUrl } from '../data/defaultSiteData';
+import { WHATSAPP_DISPLAY, buildWhatsAppUrl } from '../config/whatsapp';
+import { GOOGLE_REVIEW_URL, GOOGLE_MAPS_GUDIMANGALAM_URL } from '../config/seo';
 import { GoldDivider, SectionEyebrow } from './GoldOrnament';
 
-export default function ContactSection({ settings, onBookAppointment }) {
-  const whatsappHref = buildWhatsAppUrl(
-    settings.whatsapp_number,
-    settings.whatsapp_message
-  );
+export default function ContactSection({ settings, onBookAppointment, hideHeader = false }) {
+  const whatsappHref = buildWhatsAppUrl(settings.whatsapp_message);
+  const CardHeading = hideHeader ? 'h2' : 'h3';
 
   return (
     <section
       id="contact"
-      className="relative py-20 sm:py-28 bg-gradient-to-b from-[#FBF6EF] to-[#F5E6C8]/45"
+      className="relative py-16 sm:py-24 bg-gradient-to-b from-[#FBF6EF] to-[#F5E6C8]/45"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
-        <div className="text-center max-w-2xl mx-auto space-y-4 mb-14 sm:mb-16">
-          <SectionEyebrow>Visit & Enquire</SectionEyebrow>
-          <h2 className="font-editorial text-4xl sm:text-5xl font-semibold text-[#4A0018]">
-            Begin Your Bespoke Fitting
-          </h2>
-          <GoldDivider />
-          <p className="text-sm sm:text-base text-[#24151B]/75 leading-relaxed">
-            Reach out for designer blouse consultations, bridal trousseau schedules, or custom stitching enquiries.
-          </p>
-        </div>
+        {!hideHeader && (
+          <div className="text-center max-w-2xl mx-auto space-y-4 mb-14 sm:mb-16">
+            <SectionEyebrow>Visit & Enquire</SectionEyebrow>
+            <h2 className="font-editorial text-4xl sm:text-5xl font-semibold text-[#4A0018]">
+              Begin Your Bespoke Fitting
+            </h2>
+            <GoldDivider />
+            <p className="text-sm sm:text-base text-[#24151B]/75 leading-relaxed">
+              Reach out for designer blouse consultations, bridal trousseau schedules, or custom stitching enquiries.
+            </p>
+          </div>
+        )}
 
         <div className="grid lg:grid-cols-12 gap-8 items-stretch">
           {/* Left Contact Details & Prominent WhatsApp CTA */}
@@ -47,9 +48,9 @@ export default function ContactSection({ settings, onBookAppointment }) {
                 <p className="text-xs uppercase tracking-[0.25em] text-[#D6A64B] font-semibold">
                   {settings.shop_name} Boutique
                 </p>
-                <h3 className="font-editorial text-3xl sm:text-4xl font-semibold mt-1">
+                <CardHeading className="font-editorial text-3xl sm:text-4xl font-semibold mt-1">
                   Personalised Consultations
-                </h3>
+                </CardHeading>
               </div>
 
               <div className="space-y-4">
@@ -76,7 +77,7 @@ export default function ContactSection({ settings, onBookAppointment }) {
                       WhatsApp Studio Desk
                     </p>
                     <p className="text-sm sm:text-base text-[#F5E6C8] mt-0.5">
-                      +{settings.whatsapp_number || '919000000000'} (Update via Admin)
+                      {WHATSAPP_DISPLAY}
                     </p>
                   </div>
                 </div>
@@ -161,22 +162,31 @@ export default function ContactSection({ settings, onBookAppointment }) {
                     <MapPin className="w-7 h-7" />
                   </div>
                   <p className="text-xs uppercase tracking-[0.25em] text-[#680021] font-semibold">
-                    Google Maps Location Placeholder
+                    Gudimangalam Studio Directions
                   </p>
-                  <h3 className="font-editorial text-3xl font-semibold text-[#4A0018]">
+                  <CardHeading className="font-editorial text-3xl font-semibold text-[#4A0018]">
                     Find Varahi Fashion Studio
-                  </h3>
+                  </CardHeading>
                   <p className="text-sm text-[#24151B]/75 leading-relaxed">
                     {settings.maps_placeholder_note}
                   </p>
-                  <div className="pt-2">
+                  <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                     <a
-                      href={whatsappHref}
+                      href={GOOGLE_MAPS_GUDIMANGALAM_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-full border border-[#4A0018]/30 bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-[#4A0018] hover:border-[#4A0018] transition-colors"
                     >
-                      Request Live Location Pin
+                      Open in Google Maps
+                      <ExternalLink className="w-3.5 h-3.5 text-[#D6A64B]" />
+                    </a>
+                    <a
+                      href={GOOGLE_REVIEW_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-[#D6A64B]/60 bg-[#4A0018] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-[#F5E6C8] hover:bg-[#680021] transition-colors"
+                    >
+                      Google Reviews
                       <ExternalLink className="w-3.5 h-3.5 text-[#D6A64B]" />
                     </a>
                   </div>

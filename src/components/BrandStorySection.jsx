@@ -66,9 +66,12 @@ export default function BrandStorySection({ settings }) {
                 className="aspect-[4/5] sm:aspect-[5/6] overflow-hidden"
               >
                 <img
-                  src="/images/brand-story.jpg"
-                  alt="Artisan zari embroidery and bespoke Indian tailoring craftsmanship at Varahi Fashion"
+                  src="/images/varahi-fashion-tailoring-craftsmanship.webp"
+                  alt="Artisan Zardosi and Aari embroidery craftsmanship on maroon silk at Varahi Fashion in Gudimangalam"
+                  width={1200}
+                  height={896}
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover scale-105"
                 />
               </motion.div>

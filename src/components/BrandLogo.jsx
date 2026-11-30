@@ -20,8 +20,11 @@ export default function BrandLogo({
     >
       <img
         src="/images/varahi-logo.png"
-        alt="Varahi Fashion — Stitch • Style • Shine"
+        alt="Varahi Fashion — Stitch • Style • Shine official boutique logo"
+        width={1536}
+        height={1024}
         loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
         decoding="async"
         className={`${sizeClasses[size] || sizeClasses.md} w-auto object-contain rounded-lg select-none`}
       />

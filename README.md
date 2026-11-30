@@ -68,4 +68,15 @@ This repository includes `netlify.toml` and `public/_redirects` for single-page 
 4. Under **Site configuration → Environment variables**, add:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
+   - `VITE_SITE_URL` (your live Netlify URL or custom domain, e.g. `https://varahi-fashion.netlify.app` — used in `sitemap.xml`, `robots.txt`, canonical links, Open Graph, and JSON-LD)
+   - `VITE_GSC_VERIFICATION` *(optional)* — your Google Search Console HTML tag verification token
 5. Deploy!
+
+---
+
+## SEO & Google Search Console Setup
+
+- **Sitemap**: `/sitemap.xml` (excludes `/admin` and private routes)
+- **Robots**: `/robots.txt` (`Disallow: /admin`)
+- **Structured Data**: JSON-LD for `Organization`, `WebSite`, `ClothingStore` / `LocalBusiness`, `WebPage`, `BreadcrumbList`, and `Service`
+- To verify in Google Search Console, add `VITE_GSC_VERIFICATION` in Netlify environment variables and submit `/sitemap.xml`.

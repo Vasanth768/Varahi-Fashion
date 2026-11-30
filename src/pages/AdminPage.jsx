@@ -21,6 +21,7 @@ import {
   Pencil,
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
+import SeoHead from '../components/SeoHead';
 import SetupGuideCard from '../components/admin/SetupGuideCard';
 import { useSiteData } from '../context/SiteDataContext';
 import { supabase, uploadBoutiqueImage } from '../lib/supabase';
@@ -79,7 +80,7 @@ export default function AdminPage() {
     title: '',
     description: '',
     price_label: '',
-    image_url: '/images/design-custom-tailoring.jpg',
+    image_url: '/images/custom-tailoring-boutique-atelier.webp',
     icon_name: 'Sparkles',
   });
 
@@ -185,7 +186,7 @@ export default function AdminPage() {
         title: '',
         description: '',
         price_label: '',
-        image_url: '/images/design-custom-tailoring.jpg',
+        image_url: '/images/custom-tailoring-boutique-atelier.webp',
         icon_name: 'Sparkles',
       });
       notify(
@@ -294,6 +295,7 @@ export default function AdminPage() {
   if (authLoading) {
     return (
       <div className="min-h-screen bg-[#FBF6EF] flex items-center justify-center">
+        <SeoHead routeKey="admin" includeStructuredData={false} />
         <div className="text-center space-y-3">
           <BrandLogo size="lg" priority />
           <p className="text-sm text-[#4A0018] tracking-widest uppercase">
@@ -308,6 +310,7 @@ export default function AdminPage() {
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#FBF6EF] via-[#F5E6C8]/45 to-[#FBF6EF] py-10 px-4 sm:px-6">
+        <SeoHead routeKey="admin" includeStructuredData={false} />
         <div className="max-w-4xl mx-auto space-y-8">
           <div className="flex items-center justify-between">
             <Link
@@ -432,6 +435,7 @@ export default function AdminPage() {
   // AUTHENTICATED ADMIN DASHBOARD
   return (
     <div className="min-h-screen bg-[#FBF6EF] text-[#24151B]">
+      <SeoHead routeKey="admin" includeStructuredData={false} />
       {/* Top Admin Header */}
       <header className="bg-[#4A0018] text-[#F5E6C8] border-b border-[#D6A64B]/35 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
@@ -709,7 +713,7 @@ export default function AdminPage() {
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A0018] mb-1">
-                  WhatsApp Number (with country code, e.g. 919876543210)
+                  WhatsApp Number (with country code, e.g. 916383606847)
                 </label>
                 <input
                   type="text"
@@ -886,7 +890,7 @@ export default function AdminPage() {
                         title: '',
                         description: '',
                         price_label: '',
-                        image_url: '/images/design-custom-tailoring.jpg',
+                        image_url: '/images/custom-tailoring-boutique-atelier.webp',
                         icon_name: 'Sparkles',
                       });
                     }}

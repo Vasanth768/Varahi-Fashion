@@ -1,18 +1,19 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, CalendarHeart, MessageCircle, Sparkles } from 'lucide-react';
-import { buildWhatsAppUrl } from '../data/defaultSiteData';
+import { buildWhatsAppUrl } from '../config/whatsapp';
 
 export default function AppointmentModal({
   isOpen,
   onClose,
   initialService = '',
   services = [],
-  settings,
 }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [service, setService] = useState(initialService || 'Designer Blouse Stitching');
+  const [service, setService] = useState(
+    initialService || services[0]?.title || 'Normal Blouse'
+  );
   const [preferredDate, setPreferredDate] = useState('');
   const [notes, setNotes] = useState('');
 
@@ -46,7 +47,7 @@ export default function AppointmentModal({
       notes ? `• Design / Fabric Notes: ${notes}` : null,
     ].filter(Boolean);
 
-    const url = buildWhatsAppUrl(settings.whatsapp_number, lines.join('\n'));
+    const url = buildWhatsAppUrl(lines.join('\n'));
     window.open(url, '_blank', 'noopener,noreferrer');
     onClose();
   };

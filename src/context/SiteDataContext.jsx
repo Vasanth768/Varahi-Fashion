@@ -47,10 +47,51 @@ export function SiteDataProvider({ children }) {
     if (!isSupabaseConfigured || !supabase) {
       const cached = loadDemoState();
       if (cached) {
-        setSettings({ ...DEFAULT_SITE_SETTINGS, ...(cached.settings || {}) });
-        setServices(cached.services?.length ? cached.services : DEFAULT_SERVICES);
-        setGallery(cached.gallery?.length ? cached.gallery : DEFAULT_GALLERY);
-        setTestimonials(cached.testimonials?.length ? cached.testimonials : DEFAULT_TESTIMONIALS);
+        const cachedSettings = { ...DEFAULT_SITE_SETTINGS, ...(cached.settings || {}) };
+        if (
+          !cachedSettings.whatsapp_number ||
+          cachedSettings.whatsapp_number.includes('90000') ||
+          cachedSettings.whatsapp_number.includes('00000')
+        ) {
+          cachedSettings.whatsapp_number = DEFAULT_SITE_SETTINGS.whatsapp_number;
+          cachedSettings.whatsapp_message = DEFAULT_SITE_SETTINGS.whatsapp_message;
+        }
+        if (
+          !cachedSettings.phone_display ||
+          cachedSettings.phone_display.includes('90000') ||
+          cachedSettings.phone_display.includes('00000')
+        ) {
+          cachedSettings.phone_display = DEFAULT_SITE_SETTINGS.phone_display;
+        }
+        if (
+          !cachedSettings.shop_address ||
+          cachedSettings.shop_address.includes('[City]') ||
+          cachedSettings.shop_address.includes('Placeholder')
+        ) {
+          cachedSettings.shop_address = DEFAULT_SITE_SETTINGS.shop_address;
+          cachedSettings.maps_placeholder_note = DEFAULT_SITE_SETTINGS.maps_placeholder_note;
+        }
+        setSettings(cachedSettings);
+        const oldServiceIds = new Set([
+          'svc-designer-blouse',
+          'svc-bridal-wear',
+          'svc-custom-tailoring',
+          'svc-aari-embroidery',
+          'svc-chudidar-salwar',
+          'svc-alterations',
+        ]);
+        const hasOldDefaults =
+          cached.services?.some((s) => oldServiceIds.has(s.id)) ||
+          cached.services?.some((s) => s.image_url?.endsWith('.jpg'));
+        setServices(
+          cached.services?.length && !hasOldDefaults ? cached.services : DEFAULT_SERVICES
+        );
+        const hasOldGalleryJpg = cached.gallery?.some((g) => g.image_url?.endsWith('.jpg'));
+        setGallery(
+          cached.gallery?.length && !hasOldGalleryJpg ? cached.gallery : DEFAULT_GALLERY
+        );
+        const nonSampleTestimonials = (cached.testimonials || []).filter((t) => !t.is_sample);
+        setTestimonials(nonSampleTestimonials);
       }
       setLoading(false);
       return;
@@ -151,7 +192,7 @@ export function SiteDataProvider({ children }) {
       slug,
       description: serviceInput.description,
       price_label: serviceInput.price_label || 'Custom Quote',
-      image_url: serviceInput.image_url || '/images/design-custom-tailoring.jpg',
+      image_url: serviceInput.image_url || '/images/custom-tailoring-boutique-atelier.webp',
       icon_name: serviceInput.icon_name || 'Sparkles',
       sort_order: Number(serviceInput.sort_order ?? services.length + 1),
       is_active: serviceInput.is_active ?? true,
@@ -337,7 +378,7 @@ export function SiteDataProvider({ children }) {
     const { count: testCount } = await supabase
       .from('testimonials')
       .select('*', { count: 'exact', head: true });
-    if (!testCount) {
+    if (!testCount && DEFAULT_TESTIMONIALS.length > 0) {
       await supabase.from('testimonials').insert(
         DEFAULT_TESTIMONIALS.map(({ id: _id, ...rest }) => rest)
       );

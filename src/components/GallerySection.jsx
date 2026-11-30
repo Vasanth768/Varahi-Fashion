@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Expand, X, ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react';
-import { GALLERY_CATEGORIES, buildWhatsAppUrl } from '../data/defaultSiteData';
+import { GALLERY_CATEGORIES } from '../data/defaultSiteData';
+import { buildWhatsAppUrl } from '../config/whatsapp';
+import { getImageDimensions } from '../config/seo';
 import { GoldDivider, SectionEyebrow } from './GoldOrnament';
 
-export default function GallerySection({ gallery, settings }) {
+export default function GallerySection({ gallery, hideHeader = false }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [activeIndex, setActiveIndex] = useState(null);
 
@@ -43,18 +45,20 @@ export default function GallerySection({ gallery, settings }) {
   }, [activeIndex, handleNext, handlePrev]);
 
   return (
-    <section id="designs" className="relative py-20 sm:py-28 bg-[#FBF6EF]">
+    <section id="designs" className="relative py-16 sm:py-24 bg-[#FBF6EF]">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
-        <div className="text-center max-w-2xl mx-auto space-y-4 mb-10 sm:mb-12">
-          <SectionEyebrow>Fashion Gallery</SectionEyebrow>
-          <h2 className="font-editorial text-4xl sm:text-5xl font-semibold text-[#4A0018]">
-            Our Designs & Couture Inspiration
-          </h2>
-          <GoldDivider />
-          <p className="text-sm sm:text-base text-[#24151B]/75 leading-relaxed">
-            Explore bridal blouses, designer sleeves, saree styling, traditional chudidars, and delicate aari embroidery curated for your wardrobe.
-          </p>
-        </div>
+        {!hideHeader && (
+          <div className="text-center max-w-2xl mx-auto space-y-4 mb-10 sm:mb-12">
+            <SectionEyebrow>Fashion Gallery</SectionEyebrow>
+            <h2 className="font-editorial text-4xl sm:text-5xl font-semibold text-[#4A0018]">
+              Our Designs & Couture Inspiration
+            </h2>
+            <GoldDivider />
+            <p className="text-sm sm:text-base text-[#24151B]/75 leading-relaxed">
+              Explore bridal blouses, designer sleeves, saree styling, traditional chudidars, and delicate aari embroidery curated for your wardrobe.
+            </p>
+          </div>
+        )}
 
         {/* Category Filter Tabs */}
         <div
@@ -74,17 +78,17 @@ export default function GallerySection({ gallery, settings }) {
                   setSelectedCategory(category);
                   setActiveIndex(null);
                 }}
-                className={`relative rounded-full px-4 py-2 text-xs font-medium tracking-wider transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A64B] ${
+                className={`relative isolate rounded-full px-4 py-2 text-xs font-semibold tracking-wider border transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D6A64B] ${
                   isSelected
-                    ? 'text-[#FBF6EF]'
-                    : 'text-[#4A0018]/80 bg-white/80 border border-[#D6A64B]/30 hover:border-[#D6A64B] hover:text-[#4A0018]'
+                    ? 'bg-[#4A0018] text-[#F5E6C8] border-[#D6A64B] shadow-[0_8px_22px_rgba(74,0,24,0.24)] hover:bg-[#680021] hover:text-[#FBF6EF]'
+                    : 'bg-white/90 text-[#4A0018] border-[#D6A64B]/40 hover:bg-[#F5E6C8]/65 hover:border-[#D6A64B] hover:text-[#4A0018]'
                 }`}
               >
                 {isSelected && (
                   <motion.span
                     layoutId="galleryCategoryPill"
                     transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                    className="absolute inset-0 rounded-full bg-[#4A0018] shadow-md -z-10"
+                    className="absolute inset-0 rounded-full bg-[#4A0018] z-0"
                   />
                 )}
                 <span className="relative z-10">{category}</span>
@@ -103,6 +107,8 @@ export default function GallerySection({ gallery, settings }) {
                   : item.aspect === 'square'
                   ? 'aspect-square'
                   : 'aspect-[3/4]';
+              const dims = getImageDimensions(item.image_url);
+              const ItemHeading = hideHeader ? 'h2' : 'h3';
 
               return (
                 <motion.figure
@@ -122,8 +128,11 @@ export default function GallerySection({ gallery, settings }) {
                   >
                     <img
                       src={item.image_url}
-                      alt={item.title}
+                      alt={`${item.title} — ${item.category} at Varahi Fashion Gudimangalam`}
+                      width={dims.width}
+                      height={dims.height}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#24000C]/90 via-[#4A0018]/20 to-transparent opacity-80 group-hover:opacity-95 transition-opacity duration-300" />
@@ -136,9 +145,9 @@ export default function GallerySection({ gallery, settings }) {
                       <span className="inline-block text-[10px] uppercase tracking-[0.22em] text-[#D6A64B] font-semibold mb-1">
                         {item.category}
                       </span>
-                      <h3 className="font-editorial text-xl sm:text-2xl font-semibold leading-snug">
+                      <ItemHeading className="font-editorial text-xl sm:text-2xl font-semibold leading-snug">
                         {item.title}
-                      </h3>
+                      </ItemHeading>
                       <p className="mt-1 text-xs text-[#F5E6C8]/80 line-clamp-2">
                         {item.caption}
                       </p>
@@ -238,7 +247,6 @@ export default function GallerySection({ gallery, settings }) {
                 <div className="pt-8 space-y-4 border-t border-[#D6A64B]/25">
                   <a
                     href={buildWhatsAppUrl(
-                      settings.whatsapp_number,
                       `Hello Varahi Fashion! I love the "${activeItem.title}" (${activeItem.category}) design in your gallery and would like to enquire about custom stitching.`
                     )}
                     target="_blank"

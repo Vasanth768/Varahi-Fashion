@@ -1,6 +1,7 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { ArrowDownRight, CalendarHeart, Sparkles } from 'lucide-react';
+import { ArrowUpRight, CalendarHeart, Sparkles } from 'lucide-react';
 import { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import BrandLogo from './BrandLogo';
 
 const SPARKLE_PARTICLES = [
@@ -24,11 +25,6 @@ export default function HeroSection({ settings, onBookAppointment }) {
 
   const imageY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
 
-  const scrollToDesigns = () => {
-    const el = document.querySelector('#designs');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
     <section
       id="home"
@@ -41,8 +37,12 @@ export default function HeroSection({ settings, onBookAppointment }) {
         className="absolute inset-0 z-0"
       >
         <motion.img
-          src="/images/hero-editorial.jpg"
-          alt="Luxury Indian bridal saree and custom embroidered designer blouse by Varahi Fashion"
+          src="/images/varahi-fashion-designer-blouse-hero.webp"
+          alt="Varahi Fashion bespoke bridal saree and antique-gold embroidered designer blouse crafted in Gudimangalam"
+          width={1376}
+          height={768}
+          fetchPriority="high"
+          decoding="async"
           initial={prefersReducedMotion ? false : { scale: 1.09 }}
           animate={
             prefersReducedMotion
@@ -120,9 +120,14 @@ export default function HeroSection({ settings, onBookAppointment }) {
                 initial={{ opacity: 0, y: 36 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                className="font-editorial text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.03] tracking-tight text-[#FBF6EF]"
+                className="space-y-3"
               >
-                {settings.hero_heading}
+                <span className="block text-xs sm:text-sm font-sans font-semibold uppercase tracking-[0.24em] text-[#D6A64B]">
+                  Varahi Fashion • Designer Blouse &amp; Tailoring in Gudimangalam
+                </span>
+                <span className="block font-editorial text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.03] tracking-tight text-[#FBF6EF]">
+                  {settings.hero_heading}
+                </span>
               </motion.h1>
             </div>
 
@@ -156,14 +161,13 @@ export default function HeroSection({ settings, onBookAppointment }) {
               transition={{ duration: 0.75, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-wrap items-center gap-4 pt-2"
             >
-              <button
-                type="button"
-                onClick={scrollToDesigns}
-                className="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#D6A64B] to-[#E6C174] px-7 py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.15em] text-[#24151B] shadow-[0_12px_32px_rgba(214,166,75,0.35)] hover:shadow-[0_16px_40px_rgba(214,166,75,0.5)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5E6C8]"
+              <Link
+                to="/designs"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#D6A64B] to-[#E6C174] px-7 py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.15em] text-[#24151B] shadow-[0_12px_32px_rgba(214,166,75,0.35)] hover:shadow-[0_16px_40px_rgba(214,166,75,0.5)] hover:-translate-y-0.5 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5E6C8]"
               >
                 Explore Our Designs
-                <ArrowDownRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-              </button>
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
 
               <button
                 type="button"

@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom';
 import { LockKeyhole, MessageCircle } from 'lucide-react';
 import BrandLogo from './BrandLogo';
-import { buildWhatsAppUrl } from '../data/defaultSiteData';
+import { buildWhatsAppUrl } from '../config/whatsapp';
 
 export default function Footer({ settings }) {
   const year = new Date().getFullYear();
 
   return (
     <footer className="bg-[#2D000E] text-[#F5E6C8] border-t border-[#D6A64B]/30">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-16">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-14 pb-24 sm:py-16">
         <div className="grid md:grid-cols-12 gap-10 items-start">
           {/* Official Logo & Brand Intro */}
           <div className="md:col-span-5 space-y-4">
@@ -25,19 +25,19 @@ export default function Footer({ settings }) {
             </h3>
             <ul className="space-y-2.5 text-sm">
               {[
-                { label: 'Home', href: '#home' },
-                { label: 'About Our Atelier', href: '#about' },
-                { label: 'Boutique Services', href: '#services' },
-                { label: 'Design Gallery', href: '#designs' },
-                { label: 'Book Appointment', href: '#contact' },
+                { label: 'Home', to: '/' },
+                { label: 'About Our Atelier', to: '/about' },
+                { label: 'Boutique Services', to: '/services' },
+                { label: 'Our Designs', to: '/designs' },
+                { label: 'Contact & Appointment', to: '/contact' },
               ].map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
                     className="text-[#F5E6C8]/80 hover:text-[#D6A64B] transition-colors"
                   >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -56,7 +56,7 @@ export default function Footer({ settings }) {
 
             <div className="pt-2">
               <a
-                href={buildWhatsAppUrl(settings.whatsapp_number, settings.whatsapp_message)}
+                href={buildWhatsAppUrl(settings.whatsapp_message)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border border-[#D6A64B]/55 bg-[#4A0018] px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#F5E6C8] hover:border-[#D6A64B] transition"
@@ -68,10 +68,23 @@ export default function Footer({ settings }) {
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-[#D6A64B]/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#F5E6C8]/60">
+        <div className="mt-12 pt-6 border-t border-[#D6A64B]/20 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4 text-center md:text-left text-xs text-[#F5E6C8]/65">
           <p>
             © {year} {settings.shop_name}. All rights reserved. {settings.tagline}.
           </p>
+
+          <p className="text-[#F5E6C8]/75">
+            Designed &amp; Developed by{' '}
+            <a
+              href="https://vasanthakumarportfolio.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#D6A64B] hover:text-[#F5E6C8] underline-offset-4 hover:underline decoration-[#D6A64B]/80 transition-colors duration-200"
+            >
+              Vasanthakumar
+            </a>
+          </p>
+
           <Link
             to="/admin"
             className="inline-flex items-center gap-1.5 text-[#F5E6C8]/70 hover:text-[#D6A64B] transition-colors"
